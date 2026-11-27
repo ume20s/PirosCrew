@@ -56,8 +56,8 @@ public class MainMenuManager : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        // SaveData.Mana = 9;
-        // SaveData.Save();
+        SaveData.Mana = 9;
+        SaveData.Save();
 
         // まず好感度低下処理を実行
         SaveData.ApplyAffectionDecay();

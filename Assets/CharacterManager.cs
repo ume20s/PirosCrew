@@ -100,6 +100,12 @@ public class CharacterManager : MonoBehaviour
     public Slider allbackSlider;
     public Slider nesanSlider;
 
+    [Header("UI参照 - マナ切れ通知（画面中央）")]
+    public GameObject manaEmptyNoticePanel;   // 画面中央に出すパネル
+    public Text manaEmptyNoticeText;          // 星１個回復まであと何秒を表示するText
+    public CanvasGroup manaNoticeCanvasGroup; // フェードアウト用
+    public AudioClip manaEmptySe;             // 通知表示時の効果音
+
     [Header("ご褒美・コンプリート演出UI")]
     public GameObject rewardModalPanel;       // ご褒美全画面パネル
     public Image rewardPhotoImage;            // 獲得した写真を表示するImage
@@ -261,6 +267,9 @@ public class CharacterManager : MonoBehaviour
 
         // ポップアップテキストは最初非表示
         if (affectionPopText != null) affectionPopText.gameObject.SetActive(false);
+        
+        // マナゼロ時のノーティスは最初非表示
+        HideManaEmptyNotice();
 
         // --- 3. 好物アイテム画像の設定
         if (characterSpecificItems != null && charIndex < characterSpecificItems.Length)
@@ -325,7 +334,11 @@ public class CharacterManager : MonoBehaviour
         // 1. マナチェック
         if (SaveData.Mana <= 0)
         {
-            Debug.Log("マナが不足しています！");
+            if (manaNoticeCoroutine != null)
+            {
+                StopCoroutine(manaNoticeCoroutine);
+            }
+            manaNoticeCoroutine = StartCoroutine(ShowManaEmptyNoticeRoutine());
             return;
         }
 
@@ -665,6 +678,102 @@ public class CharacterManager : MonoBehaviour
         }
         manaTimerText.text = string.Format("回復まであと {0:00}:{1:00}:{2:00}",
             remaining.Hours, remaining.Minutes, remaining.Seconds);
+    }
+
+    // 星1個回復までの残り時間を「＊時間＊＊分＊＊秒」形式で取得
+    private string GetManaRemainingTimeText()
+    {
+        if (SaveData.Mana >= 10)
+        {
+            return "MAX";
+        }
+
+        DateTime nextRecovery = SaveData.LastRecoveryTime.AddHours(2);
+        TimeSpan remaining = nextRecovery - DateTime.Now;
+
+        if (remaining.TotalSeconds <= 0)
+        {
+            RecoverManaIfNeeded();
+            remaining = TimeSpan.Zero;
+        }
+
+        return $"星１個回復まであと{remaining.Hours}時間{remaining.Minutes:00}分{remaining.Seconds:00}秒";
+    }
+
+    // マナゼロでタップした時、1秒だけ残り時間を表示する
+    private Coroutine manaNoticeCoroutine;
+    private IEnumerator ShowManaEmptyNoticeRoutine()
+    {
+        if (manaEmptyNoticePanel != null) manaEmptyNoticePanel.SetActive(true);
+        if (manaEmptyNoticeText != null) manaEmptyNoticeText.gameObject.SetActive(true);
+
+        // 表示開始時にアルファ値を1（不透明）に戻す
+        if (manaNoticeCanvasGroup != null)
+        {
+            manaNoticeCanvasGroup.alpha = 1f;
+        }
+
+        // 表示時の効果音を再生
+        if (manaEmptySe != null && SaveData.SeEnabled && AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlaySE(manaEmptySe);
+        }
+
+        // 1. 表示維持フェーズ（残り時間をリアルタイム更新）
+        float displayDuration = 1.0f; // しっかり読ませる時間（秒）
+        float elapsed = 0f;
+
+        while (elapsed < displayDuration)
+        {
+            if (manaEmptyNoticeText != null)
+            {
+                manaEmptyNoticeText.text = GetManaRemainingTimeText();
+            }
+
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        // 2. フェードアウトフェーズ（フェード中も残り時間を更新しながら薄くしていく）
+        float fadeDuration = 0.6f; // フェードアウトにかかる時間（秒）
+        float fadeElapsed = 0f;
+
+        while (fadeElapsed < fadeDuration)
+        {
+            if (manaEmptyNoticeText != null)
+            {
+                manaEmptyNoticeText.text = GetManaRemainingTimeText();
+            }
+
+            fadeElapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(fadeElapsed / fadeDuration);
+
+            if (manaNoticeCanvasGroup != null)
+            {
+                manaNoticeCanvasGroup.alpha = Mathf.Lerp(1f, 0f, t);
+            }
+
+            yield return null;
+        }
+
+        HideManaEmptyNotice();
+    }
+
+    private void HideManaEmptyNotice()
+    {
+        if (manaNoticeCoroutine != null)
+        {
+            StopCoroutine(manaNoticeCoroutine);
+            manaNoticeCoroutine = null;
+        }
+
+        if (manaNoticeCanvasGroup != null)
+        {
+            manaNoticeCanvasGroup.alpha = 0f;
+        }
+
+        if (manaEmptyNoticePanel != null) manaEmptyNoticePanel.SetActive(false);
+        if (manaEmptyNoticeText != null) manaEmptyNoticeText.gameObject.SetActive(false);
     }
 
     // 好感度100%達成時の処理

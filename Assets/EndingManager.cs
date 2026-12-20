@@ -7,16 +7,17 @@ public class EndingManager : MonoBehaviour
 {
     [Header("BGM・効果音")]
     public AudioSource endingBgmSource;               // ツァラトゥストラ再生用
+    public AudioSource seAudioSource;                 // 花火SE専用（PlayOneShot用）
     public AudioClip zarathustraClip;                 // ツァラトゥストラはかく語りき
     public AudioClip fireworksSe;                     // 花火SE（任意）
     public float bgmFadeOutDuration = 0.5f;           // 動画再生前のBGMフェードアウト秒数
 
     [Header("背景・演出UI")]
-    public CanvasGroup buildingPhotoGroup;            // ジェムシティビル写真
-    public CanvasGroup spaceBackgroundGroup;          // 宇宙空間背景
+    public CanvasGroup buildingPhotoGroup;            // ジェムシティビル写真（Image + CanvasGroup）
+    public CanvasGroup spaceBackgroundGroup;          // 宇宙空間背景（Image + CanvasGroup）
 
     [Header("花火画像（4枚を順番に設定）")]
-    public CanvasGroup[] fireworkImages;                // 4枚のUI画像
+    public CanvasGroup[] fireworkImages;                // 4枚のUI画像（各CanvasGroup）
     public float fireworkFadeOutDuration = 0.8f;        // 1発あたりのフェードアウト秒数
     public float fireworkInterval = 1.1f;               // 次の花火が出るまでの間隔（秒）
     public bool overlapFireworks = true;                // true: 前の花火が消えきる前に次を重ねる
@@ -42,6 +43,16 @@ public class EndingManager : MonoBehaviour
         if (AudioManager.Instance != null)
         {
             AudioManager.Instance.StopBGM();
+        }
+
+        if (seAudioSource != null)
+        {
+            seAudioSource.playOnAwake = false;
+            seAudioSource.loop = false;
+            if (seAudioSource.volume <= 0f)
+            {
+                seAudioSource.volume = 1f;
+            }
         }
 
         if (buildingPhotoGroup != null)
@@ -106,7 +117,7 @@ public class EndingManager : MonoBehaviour
             endingVideoPlayer.Prepare();
         }
 
-        // ビルが遠のく → 宇宙空間になる
+        // ① ビルが遠のく → 宇宙空間になる
         float elapsed = 0f;
         while (elapsed < buildingToSpaceDuration)
         {
@@ -132,7 +143,7 @@ public class EndingManager : MonoBehaviour
         if (buildingPhotoGroup != null) buildingPhotoGroup.gameObject.SetActive(false);
         if (spaceBackgroundGroup != null) spaceBackgroundGroup.alpha = 1f;
 
-        // 花火画像を連続表示しつつ、動画ウインドウをズームイン
+        // ② 花火画像を連続表示しつつ、動画ウインドウをズームイン
         Coroutine fireworksRoutine = null;
         if (fireworkImages != null && fireworkImages.Length > 0)
         {
@@ -165,7 +176,7 @@ public class EndingManager : MonoBehaviour
             }
         }
 
-        // お祝い動画再生前にツァラトゥストラを軽くフェードアウトして停止
+        // ③ お祝い動画再生前にツァラトゥストラを軽くフェードアウトして停止
         if (endingBgmSource != null && endingBgmSource.isPlaying)
         {
             float startVol = endingBgmSource.volume;
@@ -180,7 +191,7 @@ public class EndingManager : MonoBehaviour
             endingBgmSource.volume = startVol;
         }
 
-        // お祝い動画再生
+        // ④ お祝い動画再生
         if (endingVideoPlayer != null)
         {
             endingVideoPlayer.Play();
@@ -228,10 +239,7 @@ public class EndingManager : MonoBehaviour
             cg.gameObject.SetActive(true);
             cg.alpha = 1f;
 
-            if (fireworksSe != null && AudioManager.Instance != null)
-            {
-                AudioManager.Instance.PlaySE(fireworksSe);
-            }
+            PlayFireworksSe();
 
             if (overlapFireworks)
             {
@@ -250,6 +258,20 @@ public class EndingManager : MonoBehaviour
                     if (waitTime > 0f) yield return new WaitForSeconds(waitTime);
                 }
             }
+        }
+    }
+
+    private void PlayFireworksSe()
+    {
+        if (fireworksSe == null) return;
+
+        if (seAudioSource != null)
+        {
+            seAudioSource.PlayOneShot(fireworksSe);
+        }
+        else if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlaySE(fireworksSe);
         }
     }
 
@@ -285,6 +307,7 @@ public class EndingManager : MonoBehaviour
     public void OnClickReturnToMainMenu()
     {
         if (endingBgmSource != null) endingBgmSource.Stop();
+        if (seAudioSource != null) seAudioSource.Stop();
         if (endingVideoPlayer != null) endingVideoPlayer.Stop();
         SceneManager.LoadScene(mainMenuSceneName);
     }

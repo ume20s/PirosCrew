@@ -12,11 +12,11 @@ public class EndingManager : MonoBehaviour
     public float bgmFadeOutDuration = 0.5f;           // 動画再生前のBGMフェードアウト秒数
 
     [Header("背景・演出UI")]
-    public CanvasGroup buildingPhotoGroup;            // ジェムシティビル写真（Image + CanvasGroup）
-    public CanvasGroup spaceBackgroundGroup;          // 宇宙空間背景（Image + CanvasGroup）
+    public CanvasGroup buildingPhotoGroup;            // ジェムシティビル写真
+    public CanvasGroup spaceBackgroundGroup;          // 宇宙空間背景
 
     [Header("花火画像（4枚を順番に設定）")]
-    public CanvasGroup[] fireworkImages;                // 4枚のUI画像（各CanvasGroup）
+    public CanvasGroup[] fireworkImages;                // 4枚のUI画像
     public float fireworkFadeOutDuration = 0.8f;        // 1発あたりのフェードアウト秒数
     public float fireworkInterval = 1.1f;               // 次の花火が出るまでの間隔（秒）
     public bool overlapFireworks = true;                // true: 前の花火が消えきる前に次を重ねる
@@ -106,7 +106,7 @@ public class EndingManager : MonoBehaviour
             endingVideoPlayer.Prepare();
         }
 
-        // ① ビルが遠のく → 宇宙空間になる
+        // ビルが遠のく → 宇宙空間になる
         float elapsed = 0f;
         while (elapsed < buildingToSpaceDuration)
         {
@@ -132,7 +132,7 @@ public class EndingManager : MonoBehaviour
         if (buildingPhotoGroup != null) buildingPhotoGroup.gameObject.SetActive(false);
         if (spaceBackgroundGroup != null) spaceBackgroundGroup.alpha = 1f;
 
-        // ② 花火画像を連続表示しつつ、動画ウインドウをズームイン
+        // 花火画像を連続表示しつつ、動画ウインドウをズームイン
         Coroutine fireworksRoutine = null;
         if (fireworkImages != null && fireworkImages.Length > 0)
         {
@@ -165,7 +165,7 @@ public class EndingManager : MonoBehaviour
             }
         }
 
-        // ③ お祝い動画再生前にツァラトゥストラを軽くフェードアウトして停止
+        // お祝い動画再生前にツァラトゥストラを軽くフェードアウトして停止
         if (endingBgmSource != null && endingBgmSource.isPlaying)
         {
             float startVol = endingBgmSource.volume;
@@ -180,7 +180,7 @@ public class EndingManager : MonoBehaviour
             endingBgmSource.volume = startVol;
         }
 
-        // ④ お祝い動画再生
+        // お祝い動画再生
         if (endingVideoPlayer != null)
         {
             endingVideoPlayer.Play();

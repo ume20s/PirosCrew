@@ -45,6 +45,10 @@ public class MainMenuManager : MonoBehaviour
     public AudioClip captainAppearBgm;       // ツァラトゥストラ
     public AudioClip captainAppearVoice;     // 「待たせたな！」ボイス
 
+    [Header("エンディング連携")]
+    public string endingSceneName = "EndingScene";
+    public float endingTransitionDelay = 1.5f;
+
     // マナタイマー制御用
     private float timerUpdateInterval = 1.0f; // 1秒ごとに更新
     private float timer = 0f;
@@ -56,8 +60,23 @@ public class MainMenuManager : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        /////////////////////////////////////////////////////////////
+        // デバッグ用：検証後消します
         SaveData.Mana = 9;
+        for (int i = 0; i < 4; i++)
+        {
+            CharacterType type = (CharacterType)i;
+            if (SaveData.GetCollectionCount(type) < 7)
+            {
+                SaveData.SetCollectionCount(type, 7);
+            }
+            for (int j = 0; j < 7; j++)
+            {
+                SaveData.UnlockPhoto(type, j);
+            }
+        }
         SaveData.Save();
+        /////////////////////////////////////////////////////////////
 
         // まず好感度低下処理を実行
         SaveData.ApplyAffectionDecay();
@@ -71,25 +90,22 @@ public class MainMenuManager : MonoBehaviour
         UpdateCaptainVisibility();
         UpdateCompleteRoses();
 
-        // キャプテン登場演出が未読かどうかを判定
-        bool isAllCompleted = true;
-        for (int i = 0; i < 4; i++)
-        {
-            if (SaveData.GetCollectionCount((CharacterType)i) < 8)
-            {
-                isAllCompleted = false;
-                break;
-            }
-        }
+        bool isAllCompleted = IsAllFourCharactersCompleted();
+        bool isCaptainCompleted = IsCaptainCompleted();
 
         if (isAllCompleted && !SaveData.IsCaptainAppearShown)
         {
-            // 初回の4人コンプリート＆キャプテン初登場エフェクトを開始
+            // 1) 4人コンプリート済み＆キャプテン初登場未読 → 2) キャプテン登場演出
             StartCoroutine(PlayMasterpieceAppearSequence());
+        }
+        else if (isAllCompleted && isCaptainCompleted && SaveData.IsCaptainAppearShown && !SaveData.IsCaptainEndingShown)
+        {
+            // 3) キャプテン8枚コンプリート済み＆エンディング未視聴 → 5) エンディングへ遷移
+            StartCoroutine(TransitionToEndingRoutine(0.3f));
         }
         else
         {
-            // 通常起動時
+            // 通常起動時（4) キャプテン含むコンプリートエフェクト判定もここで実施）
             CheckAndPlayMenuCompletionEffect();
         }
     }
@@ -121,6 +137,41 @@ public class MainMenuManager : MonoBehaviour
             _needUpdateManaUI = false;
             UpdateManaDisplay(); // 実際のUI反映処理
         }
+    }
+
+    private bool IsAllFourCharactersCompleted()
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            if (SaveData.GetCollectionCount((CharacterType)i) < 8)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private bool IsCaptainCompleted()
+    {
+        return SaveData.GetCollectionCount(CharacterType.Captain) >= 8;
+    }
+
+    private IEnumerator TransitionToEndingRoutine(float delay)
+    {
+        isTransitioning = true;
+        if (inputBlockPanel != null) inputBlockPanel.SetActive(true);
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.StopBGM();
+        }
+
+        if (delay > 0f)
+        {
+            yield return new WaitForSeconds(delay);
+        }
+
+        SceneManager.LoadScene(endingSceneName);
     }
 
     // ランダムBGMの再生処理
@@ -231,10 +282,6 @@ public class MainMenuManager : MonoBehaviour
         // キャプテンのオブジェクトを一旦消して演出準備
         if (captainPhoto != null) captainPhoto.transform.localScale = Vector3.zero;
 
-        // TODO: ここでファンファーレSEや登場ボイスを鳴らす
-        // if (AudioManager.Instance != null && captainAppearVoice != null)
-        //     AudioManager.Instance.PlaySE(captainAppearVoice);
-
         // 次第に大きく表示されるアニメーション
         float timer = 0f;
         float duration = 0.5f;
@@ -310,7 +357,7 @@ public class MainMenuManager : MonoBehaviour
         {
             AudioManager.Instance.PlaySE(voiceClip);
             // 音声の長さ+0.2秒だけ待機（キャラのセリフをしっかり聞かせる）
-            yield return new WaitForSeconds(voiceClip.length+0.2f);
+            yield return new WaitForSeconds(voiceClip.length + 0.2f);
         }
         else
         {
@@ -342,20 +389,27 @@ public class MainMenuManager : MonoBehaviour
     {
         bool hasPlayedEffect = false;
 
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 5; i++)
         {
             CharacterType type = (CharacterType)i;
-            
+
+            // キャプテンは登場演出済みの場合のみコンプリート演出を許可
+            if (type == CharacterType.Captain && !SaveData.IsCaptainAppearShown)
+            {
+                continue;
+            }
+
             // 8枚コンプリートしていて、まだメインメニューの演出を見ていない場合
             if (SaveData.GetCollectionCount(type) >= 8 && !SaveData.IsCompletionEffectShown(type))
             {
                 // 演出を既読にする
                 SaveData.SetCompletionEffectShown(type, true);
+                SaveData.Save();
 
                 // キャラクターを指定してコルーチンを呼び出す
-                StartCoroutine(PlayMenuCompletionEffectRoutine(i));
+                StartCoroutine(PlayMenuCompletionEffectRoutine(i, type == CharacterType.Captain));
                 hasPlayedEffect = true;
-                break; 
+                break;
             }
         }
 
@@ -367,8 +421,11 @@ public class MainMenuManager : MonoBehaviour
     }
 
     // メインメニューでのコンプリート凱旋演出コルーチン
-    private IEnumerator PlayMenuCompletionEffectRoutine(int charIndex)
+    private IEnumerator PlayMenuCompletionEffectRoutine(int charIndex, bool isCaptainCompletion)
     {
+        if (inputBlockPanel != null) inputBlockPanel.SetActive(true);
+        isTransitioning = true;
+
         // 画面が落ち着くのを少し待つ
         yield return new WaitForSeconds(0.4f);
 
@@ -397,6 +454,7 @@ public class MainMenuManager : MonoBehaviour
         // 2. 紙吹雪パーティクルの再生
         if (menuCongratulateEffect != null)
         {
+            menuCongratulateEffect.gameObject.SetActive(true);
             menuCongratulateEffect.Play();
         }
 
@@ -408,6 +466,20 @@ public class MainMenuManager : MonoBehaviour
         {
             menuCongratulateEffect.Stop();
         }
+
+        // 4) キャプテン8枚コンプリート演出後、エンディング未読なら 5) エンディングへ遷移
+        if (isCaptainCompletion && IsAllFourCharactersCompleted() && !SaveData.IsCaptainEndingShown)
+        {
+            if (endingTransitionDelay > 0f)
+            {
+                yield return new WaitForSeconds(endingTransitionDelay);
+            }
+            SceneManager.LoadScene(endingSceneName);
+            yield break;
+        }
+
+        isTransitioning = false;
+        if (inputBlockPanel != null) inputBlockPanel.SetActive(false);
 
         // BGM再生
         InitializeBgm();
@@ -422,7 +494,7 @@ public class MainMenuManager : MonoBehaviour
             SaveData.SetCompletionEffectShown((CharacterType)i, true);
         }
 
-        // 2) メインメニューに遷移した瞬間、全てのタップ等を完全ブロック
+        // メインメニューに遷移した瞬間、全てのタップ等を完全ブロック
         if (inputBlockPanel != null) inputBlockPanel.SetActive(true);
         isTransitioning = true; // 操作受付フラグもガード
 
@@ -435,7 +507,7 @@ public class MainMenuManager : MonoBehaviour
         // 画面が落ち着くのを少し待つ
         yield return new WaitForSeconds(0.5f);
 
-        // 3) 4人目の通常のご褒美写真8枚コンプリートエフェクト（ファンファーレ＆紙吹雪）
+        // 4人目の通常のご褒美写真8枚コンプリートエフェクト（ファンファーレ＆紙吹雪）
         int lastCharIndex = 3; // 4人目のインデックス
         if (menuCongratulateEffect != null && characterPhotos != null && lastCharIndex < characterPhotos.Length)
         {
@@ -460,7 +532,7 @@ public class MainMenuManager : MonoBehaviour
             menuCongratulateEffect.Stop();
         }
 
-        // 3) ひと拍子、間を置く
+        // ひと拍子、間を置く
         yield return new WaitForSeconds(1.0f);
 
         // キャプテンの写真オブジェクト等の初期状態（サイズ0、表示状態へ）
@@ -473,13 +545,13 @@ public class MainMenuManager : MonoBehaviour
         if (captainAffect != null) captainAffect.SetActive(false);
         if (captainCollec != null) captainCollec.SetActive(false);
 
-        // 4) ツァラトウストラ再生開始
+        // ツァラトウストラ再生開始
         if (captainAppearBgm != null && AudioManager.Instance != null)
         {
             AudioManager.Instance.PlaySE(captainAppearBgm); 
         }
 
-        // 5) ツァラトウストラ再生開始から「7秒程度」あとからキャプテン写真がニューっと大きくなる
+        // ツァラトウストラ再生開始から「7秒程度」あとからキャプテン写真がニューっと大きくなる
         yield return new WaitForSeconds(9.0f);
 
         float expandTimer = 0f;
@@ -498,10 +570,10 @@ public class MainMenuManager : MonoBehaviour
         }
         if (captainPhoto != null) captainPhoto.transform.localScale = Vector3.one;
 
-        // 6) ツァラトウストラ再生終了までの残り時間を調整
+        // ツァラトウストラ再生終了までの残り時間を調整
         yield return new WaitForSeconds(5.0f);
 
-        // 7) キャプテンの「待たせたな」のセリフ再生
+        // キャプテンの「待たせたな」のセリフ再生
         float voiceLength = 2.0f;
         if (captainAppearVoice != null && AudioManager.Instance != null)
         {
@@ -510,8 +582,9 @@ public class MainMenuManager : MonoBehaviour
         }
         yield return new WaitForSeconds(voiceLength + 0.5f);
 
-        // 8) 演出既読フラグを保存し、キャプテンのUI常時表示を有効化
+        // 演出既読フラグを保存し、キャプテンのUI常時表示を有効化
         SaveData.IsCaptainAppearShown = true; 
+        SaveData.Save();
         UpdateCaptainVisibility(); // これでキャプテンが通常表示されるようになります
 
         isTransitioning = false;

@@ -217,6 +217,13 @@ public static class SaveData
         Save();
     }
 
+    // キャプテン8枚コンプリート（全クリア）演出を再生済みか
+    public static bool IsCaptainEndingShown
+    {
+        get => PlayerPrefs.GetInt("CaptainEndingShown", 0) == 1;
+        set => PlayerPrefs.SetInt("CaptainEndingShown", value ? 1 : 0);
+    }
+
     public static void Save()
     {
         PlayerPrefs.Save();

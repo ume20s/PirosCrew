@@ -98,15 +98,20 @@ public class MainMenuManager : MonoBehaviour
             // 1) 4人コンプリート済み＆キャプテン初登場未読 → 2) キャプテン登場演出
             StartCoroutine(PlayMasterpieceAppearSequence());
         }
+        else if (HasUnshownCompletionEffect())
+        {
+            // 3) コンプリート未読あり → 4) コンプリートエフェクト（キャプテン完了後はその中で 5) へ遷移）
+            CheckAndPlayMenuCompletionEffect();
+        }
         else if (isAllCompleted && isCaptainCompleted && SaveData.IsCaptainAppearShown && !SaveData.IsCaptainEndingShown)
         {
-            // 3) キャプテン8枚コンプリート済み＆エンディング未視聴 → 5) エンディングへ遷移
+            // 演出済み・中断復帰などのフォールバック：5) エンディングへ遷移
             StartCoroutine(TransitionToEndingRoutine(0.3f));
         }
         else
         {
-            // 通常起動時（4) キャプテン含むコンプリートエフェクト判定もここで実施）
-            CheckAndPlayMenuCompletionEffect();
+            // 通常起動時
+            InitializeBgm();
         }
     }
 
@@ -154,6 +159,25 @@ public class MainMenuManager : MonoBehaviour
     private bool IsCaptainCompleted()
     {
         return SaveData.GetCollectionCount(CharacterType.Captain) >= 8;
+    }
+
+    private bool HasUnshownCompletionEffect()
+    {
+        for (int i = 0; i < 5; i++)
+        {
+            CharacterType type = (CharacterType)i;
+
+            if (type == CharacterType.Captain && !SaveData.IsCaptainAppearShown)
+            {
+                continue;
+            }
+
+            if (SaveData.GetCollectionCount(type) >= 8 && !SaveData.IsCompletionEffectShown(type))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private IEnumerator TransitionToEndingRoutine(float delay)

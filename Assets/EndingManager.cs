@@ -27,6 +27,7 @@ public class EndingManager : MonoBehaviour
     public VideoPlayer endingVideoPlayer;             // RenderTexture出力に設定
     public AudioSource videoAudioSource;              // 任意（Audio Output ModeをAudio Sourceにする場合）
     public GameObject returnButton;                   // 動画終了後に表示する戻るボタン
+    public GameObject videoPoster;                    // 任意（VideoWindow内、VideoScreenより手前に置く1フレーム目の静止画）
 
     [Header("遷移先シーン名")]
     public string mainMenuSceneName = "MainMenu";
@@ -36,6 +37,7 @@ public class EndingManager : MonoBehaviour
     public float fireworksAndZoomDuration = 7.0f;     // ② 花火と同時に動画ウインドウがズームインする時間
 
     private bool isVideoFinished = false;
+    private bool isFirstFramePrimed = false;
     private Vector3 buildingStartScale;
 
     private void Start()
@@ -95,6 +97,11 @@ public class EndingManager : MonoBehaviour
             returnButton.SetActive(false);
         }
 
+        if (videoPoster != null)
+        {
+            videoPoster.SetActive(true);
+        }
+
         StartCoroutine(PlayEndingRoutine());
     }
 
@@ -114,7 +121,14 @@ public class EndingManager : MonoBehaviour
         if (endingVideoPlayer != null)
         {
             endingVideoPlayer.loopPointReached += OnVideoFinished;
+
+            // ズームイン中に1フレーム目が見えるよう、先に1フレームだけ描画して止めておく
+            // （PrepareだけではRenderTextureに絵が入らず、ウィンドウが透明に見えてしまうため）
+            isFirstFramePrimed = false;
+            endingVideoPlayer.sendFrameReadyEvents = true;
+            endingVideoPlayer.frameReady += OnFirstFrameReady;
             endingVideoPlayer.Prepare();
+            StartCoroutine(PrimeFirstFrameRoutine());
         }
 
         // ① ビルが遠のく → 宇宙空間になる
@@ -195,6 +209,12 @@ public class EndingManager : MonoBehaviour
         if (endingVideoPlayer != null)
         {
             endingVideoPlayer.Play();
+        }
+
+        // 再生が安定したらポスター静止画を消す
+        if (videoPoster != null)
+        {
+            StartCoroutine(HideVideoPosterRoutine(0.3f));
         }
 
         while (!isVideoFinished)
@@ -297,6 +317,46 @@ public class EndingManager : MonoBehaviour
             fireworkImages[i].alpha = 0f;
             fireworkImages[i].gameObject.SetActive(false);
         }
+    }
+
+    // 準備完了後に一瞬だけ再生して1フレーム目をRenderTextureへ描画し、すぐ止める
+    private IEnumerator PrimeFirstFrameRoutine()
+    {
+        while (endingVideoPlayer != null && !endingVideoPlayer.isPrepared)
+        {
+            yield return null;
+        }
+        if (endingVideoPlayer == null) yield break;
+
+        // 1フレーム分の音が漏れないようミュートしてから再生
+        if (videoAudioSource != null) videoAudioSource.mute = true;
+        endingVideoPlayer.Play();
+
+        float elapsed = 0f;
+        while (!isFirstFramePrimed && elapsed < 2.0f)
+        {
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        // フレームがRenderTextureへ描き終わるのを待ってから止める
+        yield return new WaitForEndOfFrame();
+        endingVideoPlayer.Pause();
+
+        if (videoAudioSource != null) videoAudioSource.mute = false;
+    }
+
+    private void OnFirstFrameReady(VideoPlayer vp, long frameIndex)
+    {
+        isFirstFramePrimed = true;
+        vp.frameReady -= OnFirstFrameReady;
+        vp.sendFrameReadyEvents = false;
+    }
+
+    private IEnumerator HideVideoPosterRoutine(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        if (videoPoster != null) videoPoster.SetActive(false);
     }
 
     private void OnVideoFinished(VideoPlayer vp)

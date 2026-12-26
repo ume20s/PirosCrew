@@ -870,7 +870,7 @@ public class CharacterManager : MonoBehaviour
             {
                 AudioManager.Instance.StopBGM();
             }
-            UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+            UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenuScene");
         }
         else
         {

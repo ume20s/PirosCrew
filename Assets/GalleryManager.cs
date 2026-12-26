@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
@@ -28,6 +29,7 @@ public class GalleryManager : MonoBehaviour
     public GameObject previewPanel;
     public Image previewImage;
     public Text previewTitleText;
+    public Text previewTitleTextBack;
     public Button previewCloseButton;
     public Button previewPrevButton;
     public Button previewNextButton;
@@ -36,7 +38,7 @@ public class GalleryManager : MonoBehaviour
     public AudioClip clickSe; // タブ・写真タップ時のSE（未設定なら無音）
 
     [Header("遷移先シーン名")]
-    public string mainMenuSceneName = "MainMenu";
+    public string mainMenuSceneName = "MainMenuScene";
     public string endingSceneName = "EndingScene";
 
     private int currentCharacterIndex;
@@ -68,17 +70,17 @@ public class GalleryManager : MonoBehaviour
         if (endingTab != null)
         {
             endingTab.gameObject.SetActive(SaveData.IsCaptainEndingShown);
-            endingTab.onClick.AddListener(() => SceneManager.LoadScene(endingSceneName));
+            endingTab.onClick.AddListener(() => { PlayClickSe(); SceneManager.LoadScene(endingSceneName); });
         }
 
         if (backButton != null)
         {
-            backButton.onClick.AddListener(() => SceneManager.LoadScene(mainMenuSceneName));
+            backButton.onClick.AddListener(() => { PlayClickSe(); SceneManager.LoadScene(mainMenuSceneName); });
         }
 
-        previewCloseButton.onClick.AddListener(() => previewPanel.SetActive(false));
-        previewPrevButton.onClick.AddListener(() => MovePreview(-1));
-        previewNextButton.onClick.AddListener(() => MovePreview(+1));
+        previewCloseButton.onClick.AddListener(() => { PlayClickSe(); previewPanel.SetActive(false); });
+        previewPrevButton.onClick.AddListener(() => { PlayClickSe(); MovePreview(-1); });
+        previewNextButton.onClick.AddListener(() => { PlayClickSe(); MovePreview(+1); });
         previewPanel.SetActive(false);
 
         SelectCharacter(0);
@@ -112,6 +114,12 @@ public class GalleryManager : MonoBehaviour
             var slot = Instantiate(photoSlotPrefab, photoGridParent);
             var image = slot.transform.Find("PhotoImage").GetComponent<Image>();
             var button = slot.GetComponent<Button>();
+            if (button == null)
+            {
+                // プレハブのルートにButtonが無い場合は自動で付ける
+                button = slot.AddComponent<Button>();
+                button.targetGraphic = slot.GetComponent<Image>();
+            }
             var lockOverlay = slot.transform.Find("LockOverlay").gameObject;
             var numberText = slot.transform.Find("NumberText").GetComponent<Text>();
             numberText.text = $"No.{photoIndex + 1}";
@@ -146,7 +154,8 @@ public class GalleryManager : MonoBehaviour
         currentPhotoIndex = photoIndex;
         previewImage.sprite = characterRewardPhotos[currentCharacterIndex].photos[photoIndex];
         previewImage.preserveAspect = true;
-        previewTitleText.text = $"{characterNames[currentCharacterIndex]}　ご褒美写真 No.{photoIndex + 1}";
+        previewTitleText.text = $"{characterNames[currentCharacterIndex]} No.{photoIndex + 1}";
+        previewTitleTextBack.text = $"{characterNames[currentCharacterIndex]} No.{photoIndex + 1}";
         previewPanel.SetActive(true);
     }
 

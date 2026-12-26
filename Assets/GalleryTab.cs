@@ -29,7 +29,10 @@ public class GalleryTab : MonoBehaviour, IPointerClickHandler, IPointerDownHandl
     {
         image = GetComponent<Image>();
         image.raycastTarget = true;
-        image.alphaHitTestMinimumThreshold = alphaHitTestThreshold;
+        // しきい値0（四角全体が反応）のときは設定自体を行わない。
+        // 設定すると、読み取り不可テクスチャで例外になるため。
+        if (alphaHitTestThreshold > 0f)
+            image.alphaHitTestMinimumThreshold = alphaHitTestThreshold;
         ApplyColor();
     }
 

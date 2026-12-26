@@ -1494,7 +1494,8 @@ MonoBehaviour:
   endingVideoPlayer: {fileID: 1611982938}
   videoAudioSource: {fileID: 1150336192}
   returnButton: {fileID: 628876536}
-  mainMenuSceneName: MainMenu
+  videoPoster: {fileID: 0}
+  mainMenuSceneName: MainMenuScene
   buildingToSpaceDuration: 10
   fireworksAndZoomDuration: 7
 --- !u!1 &1649258618

@@ -390,7 +390,7 @@ public class MainMenuManager : MonoBehaviour
         }
 
         // シーン遷移
-        SceneManager.LoadScene("Character");
+        SceneManager.LoadScene("CharacterScene");
     }
 
     // 8枚コンプリートしているキャラのバラの花を表示
@@ -649,6 +649,6 @@ public class MainMenuManager : MonoBehaviour
     {
         SaveData.ClearAllData();
         // データを消去した後にシーンを再読み込みして即座に反映させる
-        UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+        UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenuScene");
     }
 }

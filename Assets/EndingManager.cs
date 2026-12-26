@@ -30,7 +30,7 @@ public class EndingManager : MonoBehaviour
     public GameObject videoPoster;                    // 任意（VideoWindow内、VideoScreenより手前に置く1フレーム目の静止画）
 
     [Header("遷移先シーン名")]
-    public string mainMenuSceneName = "MainMenu";
+    public string mainMenuSceneName = "MainMenuScene";
 
     [Header("タイミング調整（秒）")]
     public float buildingToSpaceDuration = 10.0f;     // ① ビルが遠のく〜宇宙空間になるまで

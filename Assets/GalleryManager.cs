@@ -37,6 +37,9 @@ public class GalleryManager : MonoBehaviour
     [Header("効果音（任意）")]
     public AudioClip clickSe; // タブ・写真タップ時のSE（未設定なら無音）
 
+    [Header("BGM（任意）")]
+    public AudioClip bgmClip; // ギャラリー滞在中ずっとループ再生（未設定なら前の曲のまま）
+
     [Header("遷移先シーン名")]
     public string mainMenuSceneName = "MainMenuScene";
     public string endingSceneName = "EndingScene";
@@ -46,6 +49,12 @@ public class GalleryManager : MonoBehaviour
 
     private void Start()
     {
+        // ギャラリー用BGMをループ再生（同じ曲が既に流れていれば頭出ししない）
+        if (bgmClip != null && AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayBGM(bgmClip);
+        }
+
         for (int i = 0; i < tabButtons.Length; i++)
         {
             int index = i;
@@ -142,8 +151,13 @@ public class GalleryManager : MonoBehaviour
             else
             {
                 image.sprite = lockedSprite;
-                image.color = lockedSprite != null ? Color.white : new Color(0.25f, 0.25f, 0.25f);
+                // 未解放は半透明にして、背景の看板が透けて見えるようにする
+                image.color = lockedSprite != null ? new Color(1f, 1f, 1f, 0.5f) : new Color(0.25f, 0.25f, 0.25f, 0.5f);
                 lockOverlay.SetActive(true);
+                // LockOverlay配下まとめて半透明にする（CanvasGroupのalphaは子に効く）
+                var lockGroup = lockOverlay.GetComponent<CanvasGroup>();
+                if (lockGroup == null) lockGroup = lockOverlay.AddComponent<CanvasGroup>();
+                lockGroup.alpha = 0.5f;
                 button.interactable = false;
             }
         }

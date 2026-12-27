@@ -66,11 +66,11 @@ public class MainMenuManager : MonoBehaviour
         for (int i = 0; i < 4; i++)
         {
             CharacterType type = (CharacterType)i;
-            if (SaveData.GetCollectionCount(type) < 7)
+            if (SaveData.GetCollectionCount(type) < 2)
             {
-                SaveData.SetCollectionCount(type, 7);
+                SaveData.SetCollectionCount(type, 2);
             }
-            for (int j = 0; j < 7; j++)
+            for (int j = 0; j < 2; j++)
             {
                 SaveData.UnlockPhoto(type, j);
             }

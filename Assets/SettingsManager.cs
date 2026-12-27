@@ -91,6 +91,6 @@ public class SettingsManager : MonoBehaviour
     void BackToMainMenu()
     {
         SaveData.Save(); // 念のため保存
-        SceneManager.LoadScene("MainMenu");
+        SceneManager.LoadScene("MainMenuScene");
     }
 }

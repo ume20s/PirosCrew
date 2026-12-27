@@ -79,6 +79,7 @@ public class GalleryManager : MonoBehaviour
         if (endingTab != null)
         {
             endingTab.gameObject.SetActive(SaveData.IsCaptainEndingShown);
+            endingTab.SetSelected(true); // エンディングタブは常時明るく表示
             endingTab.onClick.AddListener(() => { PlayClickSe(); SceneManager.LoadScene(endingSceneName); });
         }
 

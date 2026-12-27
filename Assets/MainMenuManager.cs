@@ -49,6 +49,9 @@ public class MainMenuManager : MonoBehaviour
     public string endingSceneName = "EndingScene";
     public float endingTransitionDelay = 1.5f;
 
+    [Header("写真ギャラリー")]
+    public Button galleryButton;
+
     // マナタイマー制御用
     private float timerUpdateInterval = 1.0f; // 1秒ごとに更新
     private float timer = 0f;
@@ -66,11 +69,11 @@ public class MainMenuManager : MonoBehaviour
         for (int i = 0; i < 4; i++)
         {
             CharacterType type = (CharacterType)i;
-            if (SaveData.GetCollectionCount(type) < 2)
+            if (SaveData.GetCollectionCount(type) < 7)
             {
-                SaveData.SetCollectionCount(type, 2);
+                SaveData.SetCollectionCount(type, 7);
             }
-            for (int j = 0; j < 2; j++)
+            for (int j = 0; j < 7; j++)
             {
                 SaveData.UnlockPhoto(type, j);
             }
@@ -90,6 +93,13 @@ public class MainMenuManager : MonoBehaviour
         UpdateCaptainVisibility();
         UpdateCompleteRoses();
 
+        // 写真ギャラリーボタン
+        if (galleryButton != null)
+        {
+            galleryButton.onClick.AddListener(OnClickOpenGallery);
+        }
+
+        // コンプリートチェック
         bool isAllCompleted = IsAllFourCharactersCompleted();
         bool isCaptainCompleted = IsCaptainCompleted();
 
@@ -618,6 +628,14 @@ public class MainMenuManager : MonoBehaviour
         InitializeBgm();
 
         Debug.Log("【演出完了】キャプテン降臨の全ドラマが完了しました！");
+    }
+
+    // ご褒美写真ギャラリーへ行く
+    public void OnClickOpenGallery()
+    {
+        if (isTransitioning) return;
+        isTransitioning = true;
+        SceneManager.LoadScene("PhotoLibraryScene");
     }
 
     // 【デバッグ用】一瞬でキャプテン登場直前の状態（4人コンプリート＆演出未読）にする

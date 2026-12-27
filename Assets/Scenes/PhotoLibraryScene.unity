@@ -234,7 +234,7 @@ MonoBehaviour:
   onClick:
     m_PersistentCalls:
       m_Calls: []
-  normalColor: {r: 1, g: 1, b: 1, a: 1}
+  normalColor: {r: 0.5019608, g: 0.5019608, b: 0.5019608, a: 1}
   selectedColor: {r: 1, g: 0.86, b: 0.47, a: 1}
   pressedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
   alphaHitTestThreshold: 0
@@ -431,7 +431,7 @@ MonoBehaviour:
   onClick:
     m_PersistentCalls:
       m_Calls: []
-  normalColor: {r: 1, g: 1, b: 1, a: 1}
+  normalColor: {r: 0.5019608, g: 0.5019608, b: 0.5019608, a: 1}
   selectedColor: {r: 1, g: 0.86, b: 0.47, a: 1}
   pressedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
   alphaHitTestThreshold: 0
@@ -547,7 +547,7 @@ MonoBehaviour:
   onClick:
     m_PersistentCalls:
       m_Calls: []
-  normalColor: {r: 1, g: 1, b: 1, a: 1}
+  normalColor: {r: 0.5019608, g: 0.5019608, b: 0.5019608, a: 1}
   selectedColor: {r: 1, g: 0.86, b: 0.47, a: 1}
   pressedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
   alphaHitTestThreshold: 0
@@ -1094,6 +1094,7 @@ MonoBehaviour:
   previewPrevButton: {fileID: 1243114736}
   previewNextButton: {fileID: 1293341735}
   clickSe: {fileID: 8300000, guid: e3c33f67eb2f41342845d8a70d00b07b, type: 3}
+  bgmClip: {fileID: 8300000, guid: e804d8b10828e4e40b41aa155aa16217, type: 3}
   mainMenuSceneName: MainMenuScene
   endingSceneName: EndingScene
 --- !u!222 &790936086
@@ -1536,7 +1537,7 @@ MonoBehaviour:
   onClick:
     m_PersistentCalls:
       m_Calls: []
-  normalColor: {r: 1, g: 1, b: 1, a: 1}
+  normalColor: {r: 0.5019608, g: 0.5019608, b: 0.5019608, a: 1}
   selectedColor: {r: 1, g: 0.86, b: 0.47, a: 1}
   pressedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
   alphaHitTestThreshold: 0
@@ -2277,7 +2278,7 @@ MonoBehaviour:
   onClick:
     m_PersistentCalls:
       m_Calls: []
-  normalColor: {r: 1, g: 1, b: 1, a: 1}
+  normalColor: {r: 0.5019608, g: 0.5019608, b: 0.5019608, a: 1}
   selectedColor: {r: 1, g: 0.86, b: 0.47, a: 1}
   pressedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
   alphaHitTestThreshold: 0
@@ -2468,7 +2469,7 @@ MonoBehaviour:
   onClick:
     m_PersistentCalls:
       m_Calls: []
-  normalColor: {r: 1, g: 1, b: 1, a: 1}
+  normalColor: {r: 0.5019608, g: 0.5019608, b: 0.5019608, a: 1}
   selectedColor: {r: 1, g: 0.86, b: 0.47, a: 1}
   pressedColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
   alphaHitTestThreshold: 0

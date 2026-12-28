@@ -13,7 +13,7 @@ public class GalleryTab : MonoBehaviour, IPointerClickHandler, IPointerDownHandl
     public UnityEvent onClick;
 
     [Header("色")]
-    public Color normalColor = Color.white;
+    public Color normalColor = new Color(0.5f, 0.5f, 0.5f); // 非選択は暗く
     public Color selectedColor = new Color(1f, 0.86f, 0.47f); // 選択中は明るい黄色
     public Color pressedColor = new Color(0.85f, 0.85f, 0.85f);
 
@@ -21,18 +21,31 @@ public class GalleryTab : MonoBehaviour, IPointerClickHandler, IPointerDownHandl
     [Range(0f, 1f)]
     public float alphaHitTestThreshold = 0f;
 
+    // 選択状態にはならないが常時明るく表示する（エンディングタブ用）
+    private bool alwaysBright;
+
     private Image image;
+    private Text label;
+    private Color labelBaseColor;
     private bool isSelected;
     private bool isPressed;
 
     private void Awake()
     {
         image = GetComponent<Image>();
+        label = GetComponentInChildren<Text>();
+        if (label != null) labelBaseColor = label.color;
         image.raycastTarget = true;
         // しきい値0（四角全体が反応）のときは設定自体を行わない。
         // 設定すると、読み取り不可テクスチャで例外になるため。
         if (alphaHitTestThreshold > 0f)
             image.alphaHitTestMinimumThreshold = alphaHitTestThreshold;
+        ApplyColor();
+    }
+
+    public void SetAlwaysBright(bool bright)
+    {
+        alwaysBright = bright;
         ApplyColor();
     }
 
@@ -71,6 +84,12 @@ public class GalleryTab : MonoBehaviour, IPointerClickHandler, IPointerDownHandl
     private void ApplyColor()
     {
         if (image == null) return;
-        image.color = isPressed ? pressedColor : (isSelected ? selectedColor : normalColor);
+        image.color = isPressed ? pressedColor : (isSelected ? selectedColor : (alwaysBright ? Color.white : normalColor));
+        // 名前テキストも非選択時は暗くして、選択中との差をはっきりさせる
+        if (label != null)
+        {
+            float brightness = (isSelected || alwaysBright) ? 1f : 0.55f;
+            label.color = new Color(labelBaseColor.r * brightness, labelBaseColor.g * brightness, labelBaseColor.b * brightness, labelBaseColor.a);
+        }
     }
 }

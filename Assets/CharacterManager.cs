@@ -113,6 +113,7 @@ public class CharacterManager : MonoBehaviour
     public Button rewardCloseButton;          // 閉じるボタン
     public ParticleSystem congratulateEffect; // 紙吹雪/光などのパーティクル (任意)
     public AudioClip rewardSe;                // ファンファーレ等の効果音 (任意)
+    public AudioClip clickSe;                 // 「ピロ！」のクリックSE
 
     [Header("キャラクターごとのご褒美スチル写真（5キャラ x 各8枚）")]
     public CharacterRewardPhotoGroup[] characterRewardPhotos = new CharacterRewardPhotoGroup[5];
@@ -823,6 +824,11 @@ public class CharacterManager : MonoBehaviour
     // ご褒美パネルを閉じる処理
     private void CloseRewardModal()
     {
+        if (clickSe != null && AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlaySE(clickSe);
+        }
+
         // 8枚コンプリート状態かどうかを閉じる前に判定しておく
         bool isCompleted = (SaveData.GetCollectionCount(currentCharacter) >= 8);
 
@@ -858,7 +864,7 @@ public class CharacterManager : MonoBehaviour
         // 3. 遷移またはBGM再開の分岐
         if (isCompleted)
         {
-            // ★ 8枚コンプリート時：BGMを止めてメインメニューへ遷移
+            // 8枚コンプリート時：BGMを止めてメインメニューへ遷移
             if (AudioManager.Instance != null)
             {
                 AudioManager.Instance.StopBGM();

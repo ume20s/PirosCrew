@@ -2402,6 +2402,7 @@ MonoBehaviour:
   seToggle: {fileID: 0}
   seVolumeSlider: {fileID: 0}
   backToMenuButton: {fileID: 1135200650}
+  clickSe: {fileID: 8300000, guid: e3c33f67eb2f41342845d8a70d00b07b, type: 3}
 --- !u!4 &841734356
 Transform:
   m_ObjectHideFlags: 0
@@ -4658,6 +4659,7 @@ MonoBehaviour:
   rewardCloseButton: {fileID: 782777255}
   congratulateEffect: {fileID: 1797579082}
   rewardSe: {fileID: 8300000, guid: 9fbc689bd25554241849e3652e750cdd, type: 3}
+  clickSe: {fileID: 8300000, guid: e3c33f67eb2f41342845d8a70d00b07b, type: 3}
   characterRewardPhotos:
   - photos:
     - {fileID: 21300000, guid: e1415eac3497c1c45963fa64a64c2278, type: 3}

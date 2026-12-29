@@ -522,6 +522,17 @@ public class MainMenuManager : MonoBehaviour
     // 4人目コンプリートからキャプテン登場までの完全版ドラマチック演出
     private IEnumerator PlayMasterpieceAppearSequence()
     {
+        // 4人目にコンプリートしたキャラを特定する（演出未読の人）
+        int lastCharIndex = 3;          // まぁ、だいたいはゆいまーるさんなので
+        for (int i = 0; i < 4; i++)
+        {
+            if (SaveData.GetCollectionCount((CharacterType)i) >= 8
+                && !SaveData.IsCompletionEffectShown((CharacterType)i))
+            {
+                lastCharIndex = i;
+            }
+        }
+
         // 4人全員のコンプリート演出は「既読」にしておき、通常のコンプリート演出が誤爆するのを防ぐ
         for (int i = 0; i < 4; i++)
         {
@@ -542,7 +553,6 @@ public class MainMenuManager : MonoBehaviour
         yield return new WaitForSeconds(0.5f);
 
         // 4人目の通常のご褒美写真8枚コンプリートエフェクト（ファンファーレ＆紙吹雪）
-        int lastCharIndex = 3; // 4人目のインデックス
         if (menuCongratulateEffect != null && characterPhotos != null && lastCharIndex < characterPhotos.Length)
         {
             if (characterPhotos[lastCharIndex] != null)

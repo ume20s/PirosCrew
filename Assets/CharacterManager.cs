@@ -114,7 +114,7 @@ public class CharacterManager : MonoBehaviour
     public ParticleSystem congratulateEffect; // 紙吹雪/光などのパーティクル (任意)
     public AudioClip rewardSe;                // ファンファーレ等の効果音 (任意)
 
-    [Header("キャラクターごとのご褒美スチル写真（5キャラ × 各8枚）")]
+    [Header("キャラクターごとのご褒美スチル写真（5キャラ x 各8枚）")]
     public CharacterRewardPhotoGroup[] characterRewardPhotos = new CharacterRewardPhotoGroup[5];
 
     // 現在の選択キャラクターと直近の選択アイテム
@@ -140,11 +140,11 @@ public class CharacterManager : MonoBehaviour
     private readonly int[,] itemAffectionValues = new int[,]
     {
         // item0, item1, item2, item3, item4
-        { 10,10, 6,  9, 7 },   // 0: がっちゃんさん
-        { 2,  4, 8, 10, 6 },  // 1: おーるばっくさん
-        { 2,  8, 9, 10, 6 },  // 2: ねーさん
-        { 2,  8, 9, 10, 7 },  // 3: ゆいまーるさん
-        { 10, 10, 10, 10, 10 } // 4: キャプテン
+        { 10, 10,  6,  9,  7 },     // 0: がっちゃんさん
+        {  2,  4,  8, 10,  6 },     // 1: おーるばっくさん
+        {  2,  8,  9, 10,  6 },     // 2: ねーさん
+        {  2,  8,  9, 10,  7 },     // 3: ゆいまーるさん
+        { 10, 10, 10, 10, 10 }      // 4: キャプテン
     };
     private Vector2 popTextDefaultPos; // 好感度ポップアップ初期位置保存用
 
@@ -361,10 +361,7 @@ public class CharacterManager : MonoBehaviour
         int currentAffection = SaveData.GetAffection(currentCharacter);
         int newAffection = currentAffection + changeValue; //
 
-
-
-
-        // ★修正：すでに8枚コンプリートしているかどうかを判定
+        // すでに8枚コンプリートしているかどうかを判定
         bool isAlreadyCompleted = (SaveData.GetCollectionCount(currentCharacter) >= 8);
 
         // 100%に達したかの判定（ただし、すでにコンプリート済みの場合はモーダルを出さない）
@@ -388,10 +385,6 @@ public class CharacterManager : MonoBehaviour
             if (mainAffectionSlider != null) mainAffectionSlider.value = newAffection;
         }
         SaveData.Save();
-
-
-
-
 
         if (mainAffectionSlider != null)
         {
@@ -428,7 +421,7 @@ public class CharacterManager : MonoBehaviour
             }
         }
 
-        // 2. キャラクター写真Spriteの取得（★追加）
+        // 2. キャラクター写真Spriteの取得
         if (characterItemPhotos != null && charIndex < characterItemPhotos.Length)
         {
             CharacterPhotoData photoData = characterItemPhotos[charIndex];

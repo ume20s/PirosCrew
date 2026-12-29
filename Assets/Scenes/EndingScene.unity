@@ -1479,6 +1479,7 @@ MonoBehaviour:
   seAudioSource: {fileID: 161026711}
   zarathustraClip: {fileID: 8300000, guid: c2f78423f79fc1c439c9cd606a9038f7, type: 3}
   fireworksSe: {fileID: 8300000, guid: 2f606df72aac5af4d8b5bf2d9099c0b0, type: 3}
+  clickSe: {fileID: 8300000, guid: e3c33f67eb2f41342845d8a70d00b07b, type: 3}
   bgmFadeOutDuration: 0.5
   buildingPhotoGroup: {fileID: 814416210}
   spaceBackgroundGroup: {fileID: 150862235}

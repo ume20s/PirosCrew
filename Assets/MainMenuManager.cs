@@ -52,6 +52,9 @@ public class MainMenuManager : MonoBehaviour
     [Header("写真ギャラリー")]
     public Button galleryButton;
 
+    [Header("ボタン効果音")]
+    public AudioClip clickSe;                // 「ピロ！」のクリックSE
+
     // マナタイマー制御用
     private float timerUpdateInterval = 1.0f; // 1秒ごとに更新
     private float timer = 0f;
@@ -638,10 +641,20 @@ public class MainMenuManager : MonoBehaviour
         Debug.Log("【演出完了】キャプテン降臨の全ドラマが完了しました！");
     }
 
+    // ボタン共通のクリックSE
+    private void PlayClickSe()
+    {
+        if (clickSe != null && AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlaySE(clickSe);
+        }
+    }
+
     // ご褒美写真ギャラリーへ行く
     public void OnClickOpenGallery()
     {
         if (isTransitioning) return;
+        PlayClickSe();
         isTransitioning = true;
         SceneManager.LoadScene("PhotoLibraryScene");
     }
@@ -673,6 +686,7 @@ public class MainMenuManager : MonoBehaviour
     // 【デバッグ用】セーブデータ全初期化
     public void OnClickResetDataButton()
     {
+        PlayClickSe();
         SaveData.ClearAllData();
         // データを消去した後にシーンを再読み込みして即座に反映させる
         UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenuScene");

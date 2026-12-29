@@ -230,7 +230,7 @@ RectTransform:
   m_Father: {fileID: 1044752690}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 10, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -463,6 +463,7 @@ MonoBehaviour:
   seToggle: {fileID: 878850299}
   seVolumeSlider: {fileID: 1989208415}
   backToMenuButton: {fileID: 0}
+  clickSe: {fileID: 8300000, guid: e3c33f67eb2f41342845d8a70d00b07b, type: 3}
 --- !u!4 &211973265
 Transform:
   m_ObjectHideFlags: 0
@@ -1464,7 +1465,7 @@ RectTransform:
   m_Father: {fileID: 729389107}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 10, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -9191,7 +9192,7 @@ RectTransform:
   m_Father: {fileID: 1166786528}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -9410,7 +9411,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1647715011
 RectTransform:
   m_ObjectHideFlags: 0
@@ -9749,7 +9750,7 @@ RectTransform:
   m_Father: {fileID: 658861607}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -10476,6 +10477,7 @@ MonoBehaviour:
   endingSceneName: EndingScene
   endingTransitionDelay: 1.5
   galleryButton: {fileID: 756476162}
+  clickSe: {fileID: 8300000, guid: e3c33f67eb2f41342845d8a70d00b07b, type: 3}
 --- !u!4 &1894554900
 Transform:
   m_ObjectHideFlags: 0

@@ -20,6 +20,9 @@ public class SettingsManager : MonoBehaviour
     [Header("シーン遷移用")]
     public Button backToMenuButton;
 
+    [Header("ボタン効果音")]
+    public AudioClip clickSe;                // 「ピロ！」のクリックSE
+
     void Start()
     {
         // 初期値反映
@@ -42,15 +45,26 @@ public class SettingsManager : MonoBehaviour
         if (settingsPanel != null) settingsPanel.SetActive(false);
     }
 
+    // ボタン共通のクリックSE
+    void PlayClickSe()
+    {
+        if (clickSe != null && AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlaySE(clickSe);
+        }
+    }
+
     // セッティングパネル開く
     void OpenSettings()
     {
+        PlayClickSe();
         if (settingsPanel != null) settingsPanel.SetActive(true);
     }
 
     // セッティングパネル閉じる
     void CloseSettings()
     {
+        PlayClickSe();
         if (settingsPanel != null) settingsPanel.SetActive(false);
         SaveData.Save();
     }
@@ -90,6 +104,7 @@ public class SettingsManager : MonoBehaviour
     // メインメニューへ戻る
     void BackToMainMenu()
     {
+        PlayClickSe();
         SaveData.Save(); // 念のため保存
         SceneManager.LoadScene("MainMenuScene");
     }

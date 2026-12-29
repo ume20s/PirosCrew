@@ -120,6 +120,13 @@ public class EndingManager : MonoBehaviour
         isVideoFinished = false;
         if (endingVideoPlayer != null)
         {
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // WebGLでは埋め込みVideoClipが再生できないため、GitHub PagesのURL指定にする
+            endingVideoPlayer.source = VideoSource.Url;
+            endingVideoPlayer.url = "https://ume20s.github.io/PirosCrew/EndingMovie.mp4";
+#endif
+
             endingVideoPlayer.loopPointReached += OnVideoFinished;
 
             // ズームイン中に1フレーム目が見えるよう、先に1フレームだけ描画して止めておく

@@ -575,11 +575,11 @@ public class CharacterManager : MonoBehaviour
         rect.anchoredPosition = popTextDefaultPos; // 初期位置にリセット
 
         // 上昇（緑）/ 下降（赤）の色設定
-        Color baseColor = (amount > 0) ? new Color(0.0f, 0.5f, 0.0f, 1f) : new Color(0.9f, 0.1f, 0.1f, 1f);
-        affectionPopText.text = (amount > 0) ? $"+{amount}" : $"{amount}";
+        Color baseColor = (amount >= 0) ? new Color(0.0f, 0.5f, 0.0f, 1f) : new Color(0.9f, 0.1f, 0.1f, 1f);
+        affectionPopText.text = (amount >= 0) ? $"+{amount}" : $"{amount}";
 
         float duration = 0.8f;                   // アニメーションの時間（秒）
-        float moveY = (amount > 0) ? 50f : -50f; // 移動距離（上昇は+50、下降は-50）
+        float moveY = (amount >= 0) ? 50f : -50f; // 移動距離（上昇は+50、下降は-50）
 
         Vector2 startPos = popTextDefaultPos;
         Vector2 endPos = popTextDefaultPos + new Vector2(0, moveY);

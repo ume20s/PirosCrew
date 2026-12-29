@@ -105,6 +105,4 @@ public class AudioManager : MonoBehaviour
             seSource.PlayOneShot(clip);
         }
     }
-
-
 }

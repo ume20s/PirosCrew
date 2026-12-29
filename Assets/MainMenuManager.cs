@@ -66,18 +66,18 @@ public class MainMenuManager : MonoBehaviour
         /////////////////////////////////////////////////////////////
         // デバッグ用：検証後消します
         SaveData.Mana = 9;
-        for (int i = 0; i < 4; i++)
-        {
-            CharacterType type = (CharacterType)i;
-            if (SaveData.GetCollectionCount(type) < 7)
-            {
-                SaveData.SetCollectionCount(type, 7);
-            }
-            for (int j = 0; j < 7; j++)
-            {
-                SaveData.UnlockPhoto(type, j);
-            }
-        }
+//        for (int i = 0; i < 4; i++)
+//        {
+//            CharacterType type = (CharacterType)i;
+//            if (SaveData.GetCollectionCount(type) < 7)
+//            {
+//                SaveData.SetCollectionCount(type, 7);
+//            }
+//            for (int j = 0; j < 7; j++)
+//            {
+//                SaveData.UnlockPhoto(type, j);
+//            }
+//        }
         SaveData.Save();
         /////////////////////////////////////////////////////////////
 
@@ -154,6 +154,7 @@ public class MainMenuManager : MonoBehaviour
         }
     }
 
+    // 全キャラコンプしてるかな
     private bool IsAllFourCharactersCompleted()
     {
         for (int i = 0; i < 4; i++)
@@ -214,7 +215,7 @@ public class MainMenuManager : MonoBehaviour
         if (AudioManager.Instance == null || menuBgmClips == null || menuBgmClips.Length == 0) 
             return;
 
-        // 10%の確率で0番目、残り90%で1番目
+        // 10%の確率でがっちゃんビートボックス、残り90%はVERSE
         int bgmIndex = (UnityEngine.Random.Range(0, 10) == 0) ? 0 : 1;
         if (bgmIndex < menuBgmClips.Length && menuBgmClips[bgmIndex] != null)
         {
@@ -327,10 +328,7 @@ public class MainMenuManager : MonoBehaviour
                 captainPhoto.transform.localScale = Vector3.one * scale;
             yield return null;
         }
-
         if (captainPhoto != null) captainPhoto.transform.localScale = Vector3.one;
-
-        Debug.Log("【演出】キャプテンが華々しく登場しました！");
     }
 
     // キャプテンがいたら表示（ただし初登場演出を見るまでは非表示を死守）

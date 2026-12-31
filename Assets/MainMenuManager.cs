@@ -73,7 +73,7 @@ public class MainMenuManager : MonoBehaviour
     {
         /////////////////////////////////////////////////////////////
         // デバッグ用：検証後消します
-        SaveData.Mana = 9;
+//        SaveData.Mana = 9;
 //        for (int i = 0; i < 4; i++)
 //        {
 //            CharacterType type = (CharacterType)i;
@@ -86,7 +86,7 @@ public class MainMenuManager : MonoBehaviour
 //                SaveData.UnlockPhoto(type, j);
 //            }
 //        }
-        SaveData.Save();
+//        SaveData.Save();
         /////////////////////////////////////////////////////////////
 
         // まず好感度低下処理を実行

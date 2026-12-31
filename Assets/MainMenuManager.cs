@@ -55,6 +55,11 @@ public class MainMenuManager : MonoBehaviour
     [Header("ボタン効果音")]
     public AudioClip clickSe;                // 「ピロ！」のクリックSE
 
+    [Header("遊び方パネル")]
+    public Button howToButton;               // 左上の「遊び方」ボタン
+    public GameObject howToPanel;            // 遊び方説明パネル
+    public Button howToCloseButton;          // パネルの「閉じる」ボタン
+
     // マナタイマー制御用
     private float timerUpdateInterval = 1.0f; // 1秒ごとに更新
     private float timer = 0f;
@@ -101,6 +106,11 @@ public class MainMenuManager : MonoBehaviour
         {
             galleryButton.onClick.AddListener(OnClickOpenGallery);
         }
+
+        // 遊び方パネル（最初は隠しておく）
+        if (howToPanel != null) howToPanel.SetActive(false);
+        if (howToButton != null) howToButton.onClick.AddListener(OpenHowTo);
+        if (howToCloseButton != null) howToCloseButton.onClick.AddListener(CloseHowTo);
 
         // コンプリートチェック
         bool isAllCompleted = IsAllFourCharactersCompleted();
@@ -648,6 +658,20 @@ public class MainMenuManager : MonoBehaviour
         {
             AudioManager.Instance.PlaySE(clickSe);
         }
+    }
+
+    // 遊び方パネルを開く
+    private void OpenHowTo()
+    {
+        PlayClickSe();
+        if (howToPanel != null) howToPanel.SetActive(true);
+    }
+
+    // 遊び方パネルを閉じる
+    private void CloseHowTo()
+    {
+        PlayClickSe();
+        if (howToPanel != null) howToPanel.SetActive(false);
     }
 
     // ご褒美写真ギャラリーへ行く
